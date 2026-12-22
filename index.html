@@ -691,7 +691,7 @@ header button.go{background:#fff;color:var(--road)}button:disabled{opacity:.6}
 section.w{padding:28px 16px}
 .top{display:grid;grid-template-columns:1.6fr 1fr;gap:24px;align-items:end;margin-bottom:20px}
 #find{font-size:clamp(24px,3.6vw,38px);line-height:1.12;font-weight:800;margin:0}#sub{color:var(--mut);margin-top:8px}
-.ctl{display:flex;flex-wrap:wrap;gap:10px}.ctl label{font-size:14px}.ctl select,.ctl input{display:block;background:var(--bg);color:var(--ink);border:1px solid var(--mut);padding:6px 8px;margin-top:3px}
+#bf{margin-top:12px;padding:10px 14px;border-radius:6px;background:#fbd5d5;color:#5c0f0f}#bf a{color:#5c0f0f}.ctl{display:flex;flex-wrap:wrap;gap:10px}.ctl label{font-size:14px}.ctl select,.ctl input{display:block;background:var(--bg);color:var(--ink);border:1px solid var(--mut);padding:6px 8px;margin-top:3px}
 #arr{flex-basis:100%;font-weight:600}
 .leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mut);margin-bottom:26px}.leg i,.st i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 #chart{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));height:280px;border-bottom:2px solid var(--mut)}
@@ -729,7 +729,7 @@ ul.pl{list-style:none;margin:0;padding:0}ul.pl li{padding:9px 0;border-bottom:1p
 </div><p class="mut" style="color:#fff;margin-top:8px">Les clés restent dans ce navigateur. Elles ne sont envoyées qu'au service concerné.</p></details>
 <div id="msg" role="status" hidden></div></div></header>
 <main>
-<section class="w"><div class="top"><div><p id="find"></p><p id="sub"></p></div>
+<section class="w"><div class="top"><div><p id="find"></p><p id="sub"></p><p id="bf" hidden></p></div>
 <div class="ctl"><label>Je peux partir de<select id="h0"></select></label><label>à<select id="h1"></select></label><label>Arriver avant<input type="time" id="by"></label><p id="arr"></p></div></div>
 <div class="leg" id="leg"></div><div id="chart"></div><div class="ax wx" id="wx"></div><div class="ax" id="ax"></div>
 <details><summary>Voir le tableau</summary><div class="sc" id="tab"></div></details></section>
@@ -756,47 +756,50 @@ const LV=[['Fluide','moins de 10 % de retard'],['Chargé','10 à 25 %'],['Dense'
 const lvl=r=>{const x=r.est/r.free-1;return x<.1?0:x<.25?1:x<.5?2:3};
 
 /* Calendrier Bison Futé 2027 : relevé de presse, voir le lien affiché. */
-const BF=`01-02|Retours : orange au niveau national, rouge en Bourgogne-Est et Auvergne-Rhône-Alpes. Départs : rouge en Auvergne-Rhône-Alpes
-01-03|Retours : orange en Île-de-France
-02-05|Départs : orange au niveau national
-02-06|Départs : rouge en Auvergne-Rhône-Alpes
-02-13|Départs : rouge en Auvergne-Rhône-Alpes
-02-19|Retours : orange en Île-de-France et Grand-Ouest/Nord
-02-20|Départs : rouge en Auvergne-Rhône-Alpes
-02-27|Départs : rouge en Auvergne-Rhône-Alpes. Retours : orange zones 1 à 4
-03-06|Retours : orange en Auvergne-Rhône-Alpes
-03-26|Départs : rouge en Île-de-France
-03-29|Retours : rouge en Île-de-France et Grand-Ouest/Nord
-04-02|Orange sur une vaste partie du réseau
-04-09|Départs : rouge zones 1 à 6. Retours : rouge sur l'Arc méditerranéen
-04-16|Orange sur une vaste partie du réseau
-04-23|Orange sur une vaste partie du réseau
-04-30|Orange sur une vaste partie du réseau
-05-05|Départs : rouge au niveau national. Retours : orange
-05-06|Départs : orange au niveau national
-05-09|Retours : rouge au niveau national
-05-14|Départs : rouge au niveau national. Retours : orange
-05-15|Départs : orange zones 1 à 4
-05-17|Retours : rouge en Île-de-France et Grand-Ouest/Nord
-06-25|Départs : orange au niveau national
-07-02|Départs : rouge en Île-de-France
-07-03|Départs : orange au niveau national
-07-09|Départs : rouge au niveau national
-07-10|Départs : noir en Auvergne-Rhône-Alpes
-07-17|Départs : rouge au niveau national. Retours : orange zones 2 à 4
-07-30|Départs : rouge en Auvergne-Rhône-Alpes. Retours : rouge sur l'Arc méditerranéen
-07-31|Départs : noir au niveau national. Retours : rouge en Grand-Ouest/Nord
-08-07|Rouge au niveau national dans les deux sens
-08-14|Départs : orange zones 2 à 6. Retours : rouge au niveau national
-08-21|Départs : orange en Grand-Ouest/Nord. Retours : rouge au niveau national
-08-30|Retours : rouge en Île-de-France et Grand-Ouest/Nord
-10-22|Départs : orange sur tout ou partie du territoire
-10-29|Départs : rouge en Île-de-France. Retours : orange au niveau national
-11-05|Retours : orange sur tout ou partie du territoire
-11-14|Orange sur tout ou partie du territoire
-12-17|Départs : orange au niveau national
-12-23|Départs : rouge en Île-de-France et Grand-Ouest/Nord
-12-26|Départs : rouge en Bourgogne-Est et Auvergne-Rhône-Alpes`.split('\n').map(l=>l.split('|'));
+const BF=`2026-12-24|Départs : orange en Île-de-France et Auvergne-Rhône-Alpes. Retours : orange dans le Sud-Ouest. À éviter au départ : A10 Paris-Orléans 9 h-19 h, A6 Paris-Nemours 9 h-19 h, A7 Lyon-Orange 11 h-20 h, A43 Lyon-Chambéry 16 h-20 h
+2026-12-23|Départs : rouge en Île-de-France et Auvergne-Rhône-Alpes. À éviter : A10 Paris-Orléans 11 h-16 h, A6 Paris-Nemours 10 h-20 h, A6 Beaune-Lyon 15 h-21 h, A7 Lyon-Orange 15 h-18 h, A43 Lyon-Chambéry 16 h-18 h
+2026-12-22|Vert au niveau national
+2027-01-02|Retours : orange au niveau national, rouge en Bourgogne-Est et Auvergne-Rhône-Alpes. Départs : rouge en Auvergne-Rhône-Alpes
+2027-01-03|Retours : orange en Île-de-France
+2027-02-05|Départs : orange au niveau national
+2027-02-06|Départs : rouge en Auvergne-Rhône-Alpes
+2027-02-13|Départs : rouge en Auvergne-Rhône-Alpes
+2027-02-19|Retours : orange en Île-de-France et Grand-Ouest/Nord
+2027-02-20|Départs : rouge en Auvergne-Rhône-Alpes
+2027-02-27|Départs : rouge en Auvergne-Rhône-Alpes. Retours : orange zones 1 à 4
+2027-03-06|Retours : orange en Auvergne-Rhône-Alpes
+2027-03-26|Départs : rouge en Île-de-France
+2027-03-29|Retours : rouge en Île-de-France et Grand-Ouest/Nord
+2027-04-02|Orange sur une vaste partie du réseau
+2027-04-09|Départs : rouge zones 1 à 6. Retours : rouge sur l'Arc méditerranéen
+2027-04-16|Orange sur une vaste partie du réseau
+2027-04-23|Orange sur une vaste partie du réseau
+2027-04-30|Orange sur une vaste partie du réseau
+2027-05-05|Départs : rouge au niveau national. Retours : orange
+2027-05-06|Départs : orange au niveau national
+2027-05-09|Retours : rouge au niveau national
+2027-05-14|Départs : rouge au niveau national. Retours : orange
+2027-05-15|Départs : orange zones 1 à 4
+2027-05-17|Retours : rouge en Île-de-France et Grand-Ouest/Nord
+2027-06-25|Départs : orange au niveau national
+2027-07-02|Départs : rouge en Île-de-France
+2027-07-03|Départs : orange au niveau national
+2027-07-09|Départs : rouge au niveau national
+2027-07-10|Départs : noir en Auvergne-Rhône-Alpes
+2027-07-17|Départs : rouge au niveau national. Retours : orange zones 2 à 4
+2027-07-30|Départs : rouge en Auvergne-Rhône-Alpes. Retours : rouge sur l'Arc méditerranéen
+2027-07-31|Départs : noir au niveau national. Retours : rouge en Grand-Ouest/Nord
+2027-08-07|Rouge au niveau national dans les deux sens
+2027-08-14|Départs : orange zones 2 à 6. Retours : rouge au niveau national
+2027-08-21|Départs : orange en Grand-Ouest/Nord. Retours : rouge au niveau national
+2027-08-30|Retours : rouge en Île-de-France et Grand-Ouest/Nord
+2027-10-22|Départs : orange sur tout ou partie du territoire
+2027-10-29|Départs : rouge en Île-de-France. Retours : orange au niveau national
+2027-11-05|Retours : orange sur tout ou partie du territoire
+2027-11-14|Orange sur tout ou partie du territoire
+2027-12-17|Départs : orange au niveau national
+2027-12-23|Départs : rouge en Île-de-France et Grand-Ouest/Nord
+2027-12-26|Départs : rouge en Bourgogne-Est et Auvergne-Rhône-Alpes`.split('\n').map(l=>l.split('|'));
 
 let S={rows:[],sel:null,run:0,demo:true,A:null,B:null,src:{}};
 const pick={a:null,b:null};
@@ -888,9 +891,13 @@ function say(t,err){const m=$('msg');m.hidden=!t;m.className=err?'err':'';m.text
 const allowed=()=>{const a=+$('h0').value,b=+$('h1').value;return S.rows.filter(r=>r.est&&(a<=b?r.h>=a&&r.h<=b:r.h>=a||r.h<=b))};
 function render(){
  const R=S.rows.filter(r=>r.est),ok=allowed(),by=(a,f)=>a.reduce((x,y)=>f(y,x)?y:x);
- let best,worst;if(ok.length){best=by(ok,(a,b)=>a.est<b.est-30);worst=by(ok,(a,b)=>a.est>b.est+30)}
- $('find').textContent=!R.length?(S.busy?'Calcul des 24 départs…':'Aucune prévision'):!best?'Aucune heure calculée dans ce créneau':worst.est-best.est<180?`Trajet stable : environ ${dur(best.est)} quelle que soit l'heure`:`Partez à ${best.h} h (${dur(best.est)}), évitez ${worst.h} h (${dur(worst.est)})`;
- $('sub').textContent=S.A?`${S.demo?'Exemple fictif · ':''}${S.A.label} → ${S.B.label}, ${at(S.day,12).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}${S.km?`, ${Math.round(S.km)} km`:''}${S.toll?', sans péage':''}`:'';
+ let best,worst,flat;if(ok.length){best=by(ok,(a,b)=>a.est<b.est-30);worst=by(ok,(a,b)=>a.est>b.est+30);
+  flat=worst.est-best.est<Math.max(300,best.est*.05);
+  /* écart négligeable : ne pas conseiller une arrivée de nuit pour quelques minutes */
+  if(flat){const day=ok.filter(r=>{const e=new Date(+r.d+r.est*1e3);return ymd(e)===S.day&&e.getHours()<22});if(day.length)best=by(day,(a,b)=>a.est<b.est-30)}}
+ $('find').textContent=!R.length?(S.busy?'Calcul des 24 départs…':'Aucune prévision'):!best?'Aucune heure calculée dans ce créneau':flat?`L'heure change peu : de ${dur(Math.min(...ok.map(r=>r.est)))} à ${dur(worst.est)}`:`Partez à ${best.h} h (${dur(best.est)}), évitez ${worst.h} h (${dur(worst.est)})`;
+ $('sub').textContent=S.A?`${S.demo?'Exemple fictif · ':''}${S.A.label} → ${S.B.label}, ${at(S.day,12).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}${S.km?`, ${Math.round(S.km)} km`:''}${S.toll?', sans péage':''}${flat&&!S.busy&&!BF.some(x=>x[0]===S.day&&/rouge|noir/i.test(x[1]))?`. Suggestion : départ à ${best.h} h, arrivée vers ${hm(new Date(+best.d+best.est*1e3))}`:''}`:'';
+ const al=!S.demo&&BF.find(x=>x[0]===S.day&&/rouge|noir/i.test(x[1]));$('bf').hidden=!al;if(al)$('bf').innerHTML=`<b>Jour à risque selon Bison Futé.</b> ${esc(al[1])}. Les durées calculées peuvent sous-estimer ces départs exceptionnels. <a href="https://www.bison-fute.gouv.fr/" target="_blank" rel="noopener">Vérifier sur le site officiel</a>`;
  const mx=Math.max(1,...R.map(r=>r.est))*1.12;
  if(S.sel==null||!R.some(r=>r.h===S.sel))S.auto=1;if(S.auto&&best)S.sel=best.h;
  const old=document.activeElement?.dataset?.h;
@@ -945,9 +952,9 @@ async function go(){
    drawMap(pts,list);src('Incidents TomTom',bad?'warn':'ok',bad?'une partie du trajet n\'a pas pu être vérifiée':`${list.length} sur le trajet`)}catch(e){if(live()){$('inc').innerHTML='<li>Perturbations non disponibles.</li>';src('Incidents TomTom','ko',e.message)}}
  }catch(e){if(live()){S.busy=0;say(e.message.replace(/^./,c=>c.toUpperCase())+(e.status===403||e.status===401?'. Vérifiez votre clé TomTom.':''),1);if(!S.demo){src('TomTom','ko',e.message);$('inc').innerHTML='';render()}}}
  finally{if(live())$('go').disabled=false}}
-async function context(day,live){const L0=[],f=ferie(day),b=BF.find(x=>'2027-'+x[0]===day),y=day.slice(0,4);if(f)L0.push(`<li><b>Jour férié</b> : ${f}</li>`);
+async function context(day,live){const L0=[],f=ferie(day),b=BF.find(x=>x[0]===day),y=day.slice(0,4);if(f)L0.push(`<li><b>Jour férié</b> : ${f}</li>`);
  const u='https://www.bison-fute.gouv.fr/calendrier-bison-fute,11863.html',lk=`<br><a href="${u}" target="_blank" rel="noopener">Calendrier officiel</a>`;
- L0.push(`<li><b>Bison Futé</b> : ${b?esc(b[1])+' <span class="mut">(relevé de presse du 18/12/2026)</span>':y==='2027'?'pas d\'alerte relevée pour ce jour':'à vérifier sur le site officiel pour cette date'}${lk}</li>`);
+ L0.push(`<li><b>Bison Futé</b> : ${b?esc(b[1])+' <span class="mut">(relevé de presse, décembre 2026)</span>':y==='2027'?'pas d\'alerte relevée pour ce jour':'à vérifier sur le site officiel pour cette date'}${lk}</li>`);
  const put=x=>{$('ctx').innerHTML=x+L0.join('')};put('<li>Vacances scolaires : recherche…</li>');
  try{const s=await school(day);if(!live())return;put(s.length?s.map(t=>`<li>${esc(t)}</li>`).join(''):'<li>Pas de vacances scolaires (zones A, B, C)</li>');src('Éducation nationale','ok','calendrier scolaire')}catch(e){if(live()){put('<li>Vacances scolaires : non disponibles</li>');src('Éducation nationale','ko',e.message)}}}
 

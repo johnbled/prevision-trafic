@@ -19,7 +19,7 @@ Les clés sont gardées dans le navigateur. Ne pas les écrire dans ce dépôt.
 | Open-Meteo | Météo à l'heure de passage | non |
 | Géoplateforme IGN, Photon | Adresses, gares, lieux et fond de carte | non |
 | Éducation nationale | Vacances scolaires | non |
-| Bison Futé 2027 | Jours chargés, relevé de presse du 18/12/2026 | non |
+| Bison Futé (Noël 2026, année 2027) | Jours chargés, relevé de presse de décembre 2026 | non |
 
 Google Maps et Waze sont proposés en liens.
 Leaflet 1.9.4 (licence BSD-2) est inclus dans la page.
