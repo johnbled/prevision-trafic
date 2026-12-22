@@ -809,14 +809,19 @@ async function get(url,tries=4){for(let i=0;;i++){let r;try{r=await fetch(url,{s
 function limiter(ms){let next=0;return async()=>{const n=Date.now(),t=Math.max(n,next);next=t+ms;await sleep(t-n)}}
 const slotT=limiter(270),slotH=limiter(270);
 
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[a-z0-9]+/g)||[];
+const soon=(p,ms)=>Promise.race([p,sleep(ms).then(()=>{throw Error('délai dépassé')})]);
 async function geocode(q){
- const e=encodeURIComponent(q);
- const[b,p]=await Promise.allSettled([get(`https://data.geopf.fr/geocodage/search?q=${e}&limit=4`,2),get(`https://photon.komoot.io/api/?q=${e}&limit=5&lang=fr`,2)]);
- if(b.status==='rejected'&&p.status==='rejected')throw Error('Recherche d\'adresse injoignable. Vérifiez votre connexion.');
- const ban=(b.value?.features||[]).map(f=>({label:f.properties.label+(f.properties.type==='municipality'?` (${String(f.properties.postcode||'').slice(0,2)})`:''),lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],s:f.properties.score||0}));
- const pho=(p.value?.features||[]).map(f=>{const x=f.properties;return{label:[...new Set([x.name,[x.housenumber,x.street].filter(Boolean).join(' '),x.city,x.countrycode==='FR'?x.county:x.country].filter(Boolean))].join(', '),lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]}});
- const good=ban.filter(x=>x.s>=.8),rest=ban.filter(x=>x.s<.8&&x.s>=.4),seen=new Set;
- return[...good,...pho,...rest].filter(x=>!seen.has(x.label)&&seen.add(x.label)).slice(0,7)}
+ const e=encodeURIComponent(q),ign='https://data.geopf.fr/geocodage/search?q='+e,K=key('kt');
+ const abroad=soon(get(`https://photon.komoot.io/api/?q=${e}&limit=5&lang=fr`,1),2500).then(j=>j.features.map(f=>{const x=f.properties;return{label:[...new Set([x.name,[x.housenumber,x.street].filter(Boolean).join(' '),x.city,x.countrycode==='FR'?x.county:x.country].filter(Boolean))].join(', '),lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]}}))
+  .catch(async err=>{if(!K)throw err;const j=await get(`https://api.tomtom.com/search/2/search/${e}.json?key=${encodeURIComponent(K)}&limit=5&language=fr-FR`,1);return j.results.map(x=>({label:[x.poi?.name,x.address.freeformAddress,x.address.countryCode==='FR'?'':x.address.country].filter(Boolean).join(', '),lat:x.position.lat,lon:x.position.lon}))});
+ const[b,o,p]=await Promise.allSettled([get(ign+'&limit=4',2),get(ign+'&limit=6&index=poi',2),abroad]);
+ if([b,o,p].every(x=>x.status==='rejected'))throw Error('Recherche d\'adresse injoignable. Vérifiez votre connexion.');
+ const xy=f=>({lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]});
+ const ban=(b.value?.features||[]).filter(f=>f.properties.score>=.4).map(f=>({label:f.properties.label+(f.properties.type==='municipality'?` (${String(f.properties.postcode||'').slice(0,2)})`:''),...xy(f)}));
+ const poi=(o.value?.features||[]).filter(f=>f.properties.toponym).map(f=>{const x=f.properties,c=x.category?.[0]||'';return{label:[x.toponym+(c?` (${c.replace(/^gare voyageurs.*/,'gare')})`:''),[x.postcode?.[0],x.city?.at(-1)].filter(Boolean).join(' ')].filter(Boolean).join(', '),g:/^gare voy/.test(c)?1:0,...xy(f)}}).sort((x,y)=>y.g-x.g);
+ const w=norm(q),fit=x=>{const l=norm(x.label);return w.filter(t=>l.some(m=>m.startsWith(t))).length},seen=new Set;
+ return[...ban,...poi,...(p.value||[])].filter(x=>x.label&&!seen.has(x.label)&&seen.add(x.label)).map((x,i)=>({x,i,f:fit(x)})).sort((a,b)=>b.f-a.f||a.i-b.i).slice(0,7).map(({x})=>({label:x.label,lat:x.lat,lon:x.lon}))}
 
 async function tomtom(A,B,d,key,toll,first){await slotT();
  const u=`https://api.tomtom.com/routing/1/calculateRoute/${A.lat},${A.lon}:${B.lat},${B.lon}/json?key=${encodeURIComponent(key)}&departAt=${encodeURIComponent(iso(d))}&traffic=true&travelMode=car&routeType=fastest&computeTravelTimeFor=all&routeRepresentation=${first?'polyline':'summaryOnly'}${toll?'&avoid=tollRoads':''}`;

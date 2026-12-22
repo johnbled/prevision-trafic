@@ -17,7 +17,7 @@ Les clés sont gardées dans le navigateur. Ne pas les écrire dans ce dépôt.
 | TomTom | Durées prévues, incidents, travaux | oui |
 | HERE | Deuxième estimation des durées | facultative |
 | Open-Meteo | Météo à l'heure de passage | non |
-| Géoplateforme IGN, Photon | Adresses et fond de carte | non |
+| Géoplateforme IGN, Photon | Adresses, gares, lieux et fond de carte | non |
 | Éducation nationale | Vacances scolaires | non |
 | Bison Futé 2027 | Jours chargés, relevé de presse du 18/12/2026 | non |
 
